@@ -1,142 +1,108 @@
-# IBM Telco Customer Churn Prediction & Lifetime Value (CLV) Platform
+# IBM Telco Customer Churn Prediction and CLV Project
 
-[![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/)
-[![XGBoost](https://img.shields.io/badge/XGBoost-2.0+-green.svg)](https://xgboost.readthedocs.io/)
-[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.3+-orange.svg)](https://scikit-learn.org/)
-[![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
+Python project for predicting customer churn, estimating remaining customer lifetime value (CLV), and suggesting retention actions on the IBM Telco Customer Churn dataset (7,043 rows, 21 columns).
 
----
+Built by Loknath and Thanush as a data science domain project.
 
-## 📌 Executive Summary & Architecture
+## Repository Structure
 
-This repository contains an enterprise-grade Machine Learning and Survival Analysis platform designed to predict customer churn, estimate dynamic Customer Lifetime Value (CLV), and prescribe high-ROI retention interventions for the **IBM Telco Customer Churn** dataset (7,043 customers).
-
-### Repository Structure
-
-```
+```text
 mlpa/
 ├── data/
-│   └── Telco-Customer-Churn.csv       # Raw IBM Telco dataset (7,043 rows x 21 cols)
+│   └── Telco-Customer-Churn.csv   # Raw IBM Telco dataset (7,043 rows x 21 cols)
 ├── models/
-│   └── xgb_churn.pkl                  # Serialized Champion XGBoost Classifier artifact
-├── notebooks/                         # Research & Exploratory Data Analysis Modules
-│   ├── 01_data_loading.ipynb          # Raw ingestion & missing value inspection
-│   ├── 02_eda.ipynb                   # 9 EDA charts & strategic insights
-│   ├── 03_preprocessing.ipynb         # Leakage-safe train-test split & transformations
-│   ├── 04_churn_models.ipynb          # Baseline models (LogReg, RF, XGBoost)
-│   ├── 05_tuning.ipynb                # 5-fold Stratified CV & cost threshold tuning
-│   ├── 06_explainability.ipynb        # SHAP global & individual waterfall explanations
-│   ├── 07_clv_simple.ipynb            # Discounted cash flow 3-year static CLV
-│   ├── 08_clv_survival.ipynb          # Kaplan-Meier & Cox Proportional Hazards modeling
-│   └── 09_segmentation.ipynb          # 2x2 Risk-Value matrix ($1.55M VIP CLV at risk)
-├── src/                               # Modular Core Engine & Logic
-│   ├── __init__.py                    # Clean public package interface
-│   ├── config.py                      # Centralized configuration & schema definitions
-│   ├── data_loader.py                 # Automated dataset downloader & loader
-│   ├── preprocessing.py               # Leakage-safe preprocessing pipeline
-│   ├── model_trainer.py               # End-to-end model training & evaluation runner
-│   ├── inference.py                   # Feature vector assembly & real-time inference
-│   ├── clv.py                         # Dynamic Survival CLV & Discounted Net Present Value
-│   ├── recommendations.py             # Prescriptive retention action engine & personas
-│   ├── explainability.py              # Interpretability helpers & feature rankings
-│   └── server.py                      # REST API router & Web Server
-├── static/                            # Frontend Web Assets
-│   ├── css/
-│   │   └── styles.css                 # Glassmorphic dark theme CSS design system
-│   └── js/
-│       └── app.js                     # Interactive dashboard logic & Chart.js visualizations
+│   └── xgb_churn.pkl              # Saved XGBoost classifier
+├── notebooks/                     # Analysis and modeling notebooks
+│   ├── 01_data_loading.ipynb      # Loading and missing-value checks
+│   ├── 02_eda.ipynb               # Exploratory plots and summary notes
+│   ├── 03_preprocessing.ipynb     # Train-test split, imputation, and scaling
+│   ├── 04_churn_models.ipynb      # Baseline models (LogReg, RF, XGBoost)
+│   ├── 05_tuning.ipynb            # 5-fold stratified CV and threshold checks
+│   ├── 06_explainability.ipynb    # SHAP global and single-customer plots
+│   ├── 07_clv_simple.ipynb        # 3-year discounted static CLV
+│   ├── 08_clv_survival.ipynb      # Kaplan-Meier and Cox PH survival models
+│   └── 09_segmentation.ipynb      # 2x2 risk-value customer segmentation
+├── src/                           # Python modules used by CLI and web app
+│   ├── config.py                  # Paths, constants, and feature column list
+│   ├── data_loader.py             # Dataset loader and optional downloader
+│   ├── preprocessing.py           # Train-only imputation and scaling pipeline
+│   ├── model_trainer.py           # Training and test-set evaluation script
+│   ├── inference.py               # Feature builder and single-customer scoring
+│   ├── clv.py                     # Probability-based and static CLV helpers
+│   ├── recommendations.py         # Rule-based retention actions and personas
+│   ├── explainability.py          # Feature importance and rule-based notes
+│   └── server.py                  # Standard-library HTTP server and JSON API
+├── static/                        # Frontend CSS and JS files
 ├── templates/
-│   └── index.html                     # Semantic HTML5 frontend
-├── tests/                             # Automated Unit & Integration Tests
-│   ├── __init__.py
-│   ├── test_data_loader.py
-│   ├── test_preprocessing.py
-│   ├── test_inference.py
-│   ├── test_clv.py
-│   └── test_recommendations.py
-├── app.py                             # Lightweight web server launcher
-├── main.py                            # Unified CLI entrypoint
-├── pyproject.toml                     # Modern Python project configuration
-├── requirements.txt                   # Dependency specifications
-└── README.md                          # Project documentation
+│   └── index.html                 # Web dashboard template
+├── tests/                         # Unit tests (unittest)
+├── app.py                         # Web server entry point
+├── main.py                        # CLI entry point
+├── pyproject.toml                 # Project metadata
+└── requirements.txt               # Python dependencies
 ```
 
----
+## What Runs Where
 
-## 🛡️ Core ML Principles & Leakage Protection
+- The notebooks in `notebooks/` run the full analysis, including SHAP plots (`06_explainability.ipynb`) and Lifelines survival models (`08_clv_survival.ipynb`).
+- The web app in `app.py` and `src/` loads the saved XGBoost model (`models/xgb_churn.pkl`) to score a customer in real time, pairs it with a probability-based CLV estimate (`src/clv.py`), rule-based factor notes (`src/explainability.py`), and rule-based retention actions (`src/recommendations.py`).
 
-1. **Sacred Test Set**: The test set (20% stratified split, `random_state=42`) is strictly held out. Imputers and scalers are fitted exclusively on `X_train`.
-2. **Asymmetric Business Cost Optimization**: Evaluates decision boundaries against a **$500 False Negative** (unidentified churner loss) vs **$50 False Positive** (unnecessary retention discount) ratio.
-3. **Dynamic Survival CLV**: Replaces memoryless static formulas with time-to-event Kaplan-Meier and Cox Proportional Hazard modeling.
+## Leakage Prevention and Cost Settings
 
----
+1. The dataset is split 80/20 with stratification (`random_state=42`) before any imputation or scaling. `SimpleImputer` (median for `TotalCharges`) and `StandardScaler` are fitted on `X_train` only.
+2. Cost assumptions in `src/config.py` use `$500` for a false negative (missed churner) and `$50` for a false positive (unnecessary retention offer).
 
-## 🚀 Quickstart & Usage
+## Quickstart
 
-### 1. Installation
+### 1. Install Dependencies
 
-```bash
-# Clone or navigate to the repository
-cd mlpa
-
-# Create and activate virtual environment
+```powershell
 python -m venv .venv
-.\.venv\Scripts\activate       # Windows PowerShell / CMD
-# source .venv/bin/activate    # Linux / macOS
-
-# Install dependencies
+.\.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Run the Web Application
+### 2. Run the Web App
 
-Launch the real-time AI risk evaluation and review dashboard:
-
-```bash
+```powershell
 python app.py
 ```
-*Or via CLI with custom port:*
-```bash
+
+Or pick a port through the CLI:
+
+```powershell
 python main.py --serve --port 5000
 ```
-Then open your browser at **`http://localhost:5000`**.
 
-### 3. Model Training & Evaluation
+Open `http://localhost:5000` in a browser.
 
-To re-train all models and serialize the champion XGBoost artifact:
+### 3. Train and Evaluate Models
 
-```bash
+```powershell
 python main.py --train
 ```
 
-### 4. Sample CLI Inference
+Note: this overwrites `models/xgb_churn.pkl` with a freshly fitted model from `src/model_trainer.py`.
 
-To run a fast test evaluation on demo customer personas:
+### 4. Run a Sample Prediction
 
-```bash
+```powershell
 python main.py --predict
 ```
 
-### 5. Running Automated Unit Tests
+### 5. Run Unit Tests
 
-```bash
+```powershell
 python -m unittest discover tests
 ```
 
----
+## Test Set Metrics (N=1,409, threshold=0.50)
 
-## 📊 Model Performance Summary (Test Set: N=1,409)
+These numbers come from evaluating the models on the 20% stratified test split (`random_state=42`) with `src/preprocessing.py`:
 
-| Model | ROC-AUC | PR-AUC | Precision | Recall | F1-Score | Status |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Logistic Regression** | 0.8412 | 0.6306 | 0.5055 | **0.7807** | 0.6136 | Baseline |
-| **Random Forest** | 0.8354 | 0.6190 | 0.5521 | 0.6551 | 0.5992 | Benchmark |
-| **Tuned XGBoost** | **0.8520** | **0.6410** | **0.5840** | **0.7120** | **0.6415** | 🏆 **Champion** |
-
----
-
-## 👥 Strategic Retention Findings
-
-- **Month-to-Month Contracts**: Account for **81.3%** of customers in the highest CLV-at-risk tier ($1.55M).
-- **Fiber Optic Lines without Tech Support**: Show a **3.15x increase in churn hazard rate**.
-- **Recommended Playbook**: Automated conversion discounts to 1-year contracts and complimentary tech support add-ons recover up to **35%** of churn risk.
+| Model | ROC-AUC | PR-AUC | Precision | Recall | F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Logistic Regression | 0.8412 | 0.6306 | 0.5052 | 0.7807 | 0.6134 |
+| Random Forest | 0.8423 | 0.6559 | 0.5237 | 0.7968 | 0.6320 |
+| XGBoost (`src/model_trainer.py`) | 0.8452 | 0.6601 | 0.5230 | 0.7888 | 0.6290 |
+| XGBoost (saved `models/xgb_churn.pkl`) | 0.8475 | 0.6669 | 0.5126 | 0.8155 | 0.6295 |

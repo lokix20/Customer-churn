@@ -961,9 +961,9 @@
             </p>
             <ul class="space-y-2 text-xs text-muted list-disc list-inside">
               <li><strong class="text-ink">SMOTE (Synthetic Minority Over-sampling):</strong> Synthesizes minority samples along $k$-nearest neighbor vectors in feature space.</li>
-              <li><strong class="text-ink">Algorithm Class Weighting:</strong> Leverages <code class="text-ink-2">scale_pos_weight = (N_{neg} / N_{pos}) \approx 2.76</code> in XGBoost to penalize false negatives.</li>
+              <li><strong class="text-ink">Algorithm Class Weighting:</strong> Uses <code class="text-ink-2">scale_pos_weight = (N_{neg} / N_{pos}) \approx 2.76</code> in XGBoost to penalize false negatives.</li>
               <li><strong class="text-ink">Stratified $K$-Fold Cross Validation:</strong> 5-fold stratification ensures balanced validation splits for hyperparameter tuning.</li>
-              <li><strong class="text-ink">Evaluation Metrics Focus:</strong> Prioritizes <strong>PR-AUC, ROC-AUC (0.854), and Recall (0.81)</strong> over pure accuracy.</li>
+              <li><strong class="text-ink">Evaluation Metrics Focus:</strong> Prioritizes <strong>PR-AUC (0.6669), ROC-AUC (0.8475), and Recall (0.8155)</strong> over pure accuracy.</li>
             </ul>
           </div>
           <div class="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs text-risk">
@@ -972,16 +972,16 @@
           </div>
         </div>
 
-        <!-- CONCEPT CARD 3: 5-MODEL BENCHMARKING & TOURNAMENT -->
+        <!-- CONCEPT CARD 3: 3-MODEL COMPARISON -->
         <div class="panel rounded-sheet p-5 border border-rule flex flex-col justify-between hover:border-line-accent transition-colors">
           <div>
             <div class="flex items-center justify-between pb-3 mb-3 border-b border-rule">
               <span class="text-xs font-semibold text-ink-2 flex items-center gap-1.5">
-                <span data-lucide="trophy" class="w-4 h-4"></span> 3. Model Benchmark Tournament
+                <span data-lucide="trophy" class="w-4 h-4"></span> 3. Model Comparison
               </span>
               <span class="concept-tag px-2 py-1 rounded-field text-xs font-semibold">04 & 05 Notebooks</span>
             </div>
-            <h3 class="text-base font-semibold text-ink mb-2">5 Classifiers Compared & Evaluated</h3>
+            <h3 class="text-base font-semibold text-ink mb-2">Classifiers Evaluated on Test Set (N=1,409)</h3>
             <div class="overflow-x-auto my-2">
               <table class="w-full text-xs text-left border-collapse">
                 <thead>
@@ -995,43 +995,37 @@
                 <tbody class="divide-y divide-rule text-ink-2">
                   <tr>
                     <td class="py-1 text-muted">Logistic Reg.</td>
-                    <td class="py-1">0.78</td>
-                    <td class="py-1">0.62</td>
-                    <td class="py-1">0.842</td>
+                    <td class="py-1">0.7807</td>
+                    <td class="py-1">0.6134</td>
+                    <td class="py-1">0.8412</td>
                   </tr>
                   <tr>
                     <td class="py-1 text-muted">Random Forest</td>
-                    <td class="py-1">0.69</td>
-                    <td class="py-1">0.60</td>
-                    <td class="py-1">0.835</td>
+                    <td class="py-1">0.7968</td>
+                    <td class="py-1">0.6320</td>
+                    <td class="py-1">0.8423</td>
                   </tr>
                   <tr>
-                    <td class="py-1 text-muted">SVM (RBF)</td>
-                    <td class="py-1">0.71</td>
-                    <td class="py-1">0.59</td>
-                    <td class="py-1">0.828</td>
-                  </tr>
-                  <tr>
-                    <td class="py-1 text-muted">LightGBM</td>
-                    <td class="py-1">0.79</td>
-                    <td class="py-1">0.64</td>
-                    <td class="py-1">0.849</td>
+                    <td class="py-1 text-muted">XGBoost (trainer)</td>
+                    <td class="py-1">0.7888</td>
+                    <td class="py-1">0.6290</td>
+                    <td class="py-1">0.8452</td>
                   </tr>
                   <tr class="bg-tint-accent font-semibold text-ok">
-                    <td class="py-1">XGBoost (champion)</td>
-                    <td class="py-1">0.81</td>
-                    <td class="py-1">0.65</td>
-                    <td class="py-1 text-ok">0.854</td>
+                    <td class="py-1">XGBoost (saved)</td>
+                    <td class="py-1">0.8155</td>
+                    <td class="py-1">0.6295</td>
+                    <td class="py-1 text-ok">0.8475</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p class="text-xs text-muted">
-              XGBoost with tree-depth tuning, shrinkage ($\eta=0.05$), and L2 regularization ($\lambda$) outperformed all baselines.
+              Evaluated at threshold 0.50 on the 20% stratified test split (random_state=42).
             </p>
           </div>
           <div class="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs text-ink-2">
-            <span>Champion Model: models/xgb_churn.pkl</span>
+            <span>Saved Model: models/xgb_churn.pkl</span>
             <span data-lucide="check-circle-2" class="w-4 h-4 text-ok"></span>
           </div>
         </div>
@@ -1229,7 +1223,7 @@
           <div class="p-3.5 rounded-sheet bg-paper-3 border border-rule relative">
             <span class="w-5 h-5 rounded-full bg-tint-accent text-ink-2 font-semibold flex items-center justify-center text-xs mb-2">3</span>
             <h4 class="font-semibold text-ink mb-1">Model Training</h4>
-            <p class="text-muted text-xs">5 Classifiers evaluated. XGBoost champion tuned with 5-fold CV & cost-sensitive thresholding.</p>
+            <p class="text-muted text-xs">3 classifiers evaluated (Logistic Regression, Random Forest, XGBoost) with stratified splitting.</p>
           </div>
 
           <!-- Step 4 -->
@@ -1274,7 +1268,7 @@
       <div class="print-header-watermark hidden">
         <div>
           <span class="font-semibold text-ink text-xs">IBM TELCO AI INTELLIGENCE PLATFORM v1.08</span>
-          <p class="text-xs text-muted">Confidential Executive Risk Audit Dossier // Sacred Test Split (Holdout 20%)</p>
+          <p class="text-xs text-muted">Customer Risk Audit Report | Holdout Test Split (20%)</p>
         </div>
         <div class="text-right text-xs text-muted" id="printAuditTimestamp">
           Evaluation Timestamp: 2026-11-04 11:15 UTC
@@ -1374,7 +1368,7 @@
 
       <!-- BRANDED PRINT FOOTER WATERMARK (Visible in Print / PDF Dossier) -->
       <div class="print-footer-watermark hidden">
-        <span>Confidential: IBM Telco AI Intelligence Engine v1.08, Sacred Test Split Verified (No Data Leakage)</span>
+        <span>IBM Telco Churn App v1.08 | 20% Holdout Test Split (No Data Leakage)</span>
         <span>Asymmetric Optimization ($500 Lost Account vs $50 Retention Offer), Page 1 of 1</span>
       </div>
 
