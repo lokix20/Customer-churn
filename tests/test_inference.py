@@ -39,6 +39,18 @@ class TestInference(unittest.TestCase):
         self.assertLessEqual(result["churn_probability"], 1.0)
         self.assertIn(result["risk_tier"], ["HIGH", "MEDIUM", "LOW"])
 
+    def test_no_internet_service_flags(self):
+        vec = ChurnPredictor.build_feature_vector({
+            "tenure": 10,
+            "MonthlyCharges": 20.0,
+            "InternetService": "No",
+            "TechSupport": "Yes",
+            "OnlineSecurity": "Yes"
+        })
+        self.assertEqual(vec["InternetService_No"].iloc[0], 1.0)
+        self.assertEqual(vec["TechSupport_No internet service"].iloc[0], 1.0)
+        self.assertEqual(vec["OnlineSecurity_No internet service"].iloc[0], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

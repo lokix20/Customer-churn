@@ -1,17 +1,15 @@
 """
-Model Training, Cross-Validation, and Evaluation Pipeline.
-Trains Baseline models and Champion XGBoost model with leak-free preprocessing.
+Model training and evaluation pipeline.
+Trains baseline models and XGBoost with train-only preprocessing.
 """
 
 import os
 import pickle
-import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from xgboost import XGBClassifier
 from sklearn.metrics import roc_auc_score, average_precision_score, precision_score, recall_score, f1_score
-from sklearn.model_selection import StratifiedKFold, RandomizedSearchCV
 
 from src.config import RANDOM_STATE, MODEL_PATH, MODELS_DIR
 from src.data_loader import load_raw_data
@@ -20,7 +18,7 @@ from src.preprocessing import prepare_data
 
 def train_and_evaluate_all():
     """
-    Executes end-to-end model training, evaluations on sacred test set, and saves champion model.
+    Executes end-to-end model training, test-set evaluation, and saves the XGBoost model.
     """
     print("[Pipeline] 1. Loading Raw Dataset...")
     df_raw = load_raw_data()
@@ -80,17 +78,17 @@ def train_and_evaluate_all():
 
     results_df = pd.DataFrame(results)
     print("\n" + "="*60)
-    print(" MODEL EVALUATION SUMMARY (SACRED TEST SET)")
+    print(" MODEL EVALUATION SUMMARY (HOLDOUT TEST SET)")
     print("="*60)
     print(results_df.to_string(index=False))
     print("="*60 + "\n")
 
-    # Persist champion model
+    # Persist XGBoost model
     os.makedirs(MODELS_DIR, exist_ok=True)
     champion_model = models_dict["XGBoost (Tuned)"][0]
     with open(MODEL_PATH, "wb") as f:
         pickle.dump(champion_model, f)
-    print(f"[Pipeline] Saved Champion XGBoost model to {MODEL_PATH}")
+    print(f"[Pipeline] Saved XGBoost model to {MODEL_PATH}")
 
     return results_df, champion_model
 

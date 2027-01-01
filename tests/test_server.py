@@ -5,6 +5,7 @@ Unit tests for HTTP API endpoints in src.server.
 import json
 import threading
 import unittest
+import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
 
@@ -61,6 +62,33 @@ class TestServerAPI(unittest.TestCase):
         self.assertIn("clv", body)
         self.assertIn("recommendations", body)
         self.assertIn("explanation", body)
+
+    def test_predict_invalid_json_returns_400(self):
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/predict",
+            data=b"{not-json",
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(req)
+        self.assertEqual(ctx.exception.code, 400)
+
+    def test_predict_non_object_json_returns_400(self):
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/predict",
+            data=b"[1, 2, 3]",
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(req)
+        self.assertEqual(ctx.exception.code, 400)
+
+    def test_unknown_route_returns_404(self):
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(f"http://127.0.0.1:{self.port}/api/unknown")
+        self.assertEqual(ctx.exception.code, 404)
 
 
 if __name__ == "__main__":

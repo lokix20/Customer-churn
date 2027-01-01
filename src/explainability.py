@@ -4,7 +4,6 @@ Explainability & Feature Importance Utilities.
 
 from typing import Dict, List, Any
 import numpy as np
-import pandas as pd
 
 
 def get_feature_importance_ranking(model, feature_names: List[str]) -> List[Dict[str, Any]]:

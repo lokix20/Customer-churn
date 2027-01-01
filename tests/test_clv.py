@@ -20,6 +20,12 @@ class TestCLV(unittest.TestCase):
         clv = calculate_simple_clv(monthly_charges=100.0, retention_rate=0.9, horizon_years=3)
         self.assertGreater(clv, 0.0)
 
+    def test_calculate_clv_clamps_extreme_probabilities(self):
+        zero_prob = calculate_clv(monthly_charges=50.0, tenure=12, churn_prob=0.0)
+        one_prob = calculate_clv(monthly_charges=50.0, tenure=12, churn_prob=1.0)
+        self.assertGreater(zero_prob["expected_remaining_months"], 0.0)
+        self.assertGreaterEqual(one_prob["expected_remaining_months"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -17,7 +17,7 @@ from src.server import run_server
 
 def main():
     parser = argparse.ArgumentParser(description="IBM Telco Churn & CLV Platform CLI")
-    parser.add_argument("--train", action="store_true", help="Train baseline and champion models")
+    parser.add_argument("--train", action="store_true", help="Train and evaluate models")
     parser.add_argument("--serve", action="store_true", help="Launch interactive web server")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="Port to serve web app on")
     parser.add_argument("--predict", action="store_true", help="Test sample inference on demo personas")

@@ -3,11 +3,9 @@ HTTP Server and REST API router for the Churn Intelligence Platform.
 """
 
 import http.server
-import socketserver
 import json
 import os
 import urllib.parse
-from typing import Tuple
 
 from src.config import DEFAULT_PORT, TEMPLATES_DIR, STATIC_DIR
 from src.inference import predictor
@@ -80,12 +78,31 @@ class ChurnPlatformHandler(http.server.BaseHTTPRequestHandler):
         url_path = parsed_url.path
 
         if url_path == "/api/predict":
-            length = int(self.headers.get("Content-Length", 0))
+            raw_length = self.headers.get("Content-Length", "0")
+            try:
+                length = int(raw_length)
+                if length < 0:
+                    raise ValueError("negative content length")
+            except ValueError:
+                self._send_json(400, {"error": "Invalid Content-Length header"})
+                return
+
             body = self.rfile.read(length)
             try:
                 data = json.loads(body.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                self._send_json(400, {"error": "Request body must be valid JSON"})
+                return
+
+            if not isinstance(data, dict):
+                self._send_json(400, {"error": "JSON payload must be an object"})
+                return
+
+            try:
                 evaluation = predictor.evaluate_customer(data)
                 self._send_json(200, evaluation)
+            except (ValueError, TypeError) as e:
+                self._send_json(400, {"error": str(e)})
             except Exception as e:
                 self._send_json(500, {"error": str(e)})
         else:
@@ -105,9 +122,11 @@ class ChurnPlatformHandler(http.server.BaseHTTPRequestHandler):
 
 def run_server(port: int = DEFAULT_PORT):
     server_address = ("", port)
-    with socketserver.TCPServer(server_address, ChurnPlatformHandler) as httpd:
+    httpd = http.server.ThreadingHTTPServer(server_address, ChurnPlatformHandler)
+    httpd.allow_reuse_address = True
+    with httpd:
         print("\n" + "="*60)
-        print("  Customer Churn & CLV Platform Server Active!")
+        print("  Customer Churn & CLV Server Active")
         print(f"  Access in browser: http://localhost:{port}")
         print("="*60 + "\n")
         try:

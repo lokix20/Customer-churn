@@ -6,14 +6,17 @@ import os
 import urllib.request
 import pandas as pd
 
-DATA_URL = "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv"
-DEFAULT_DATA_PATH = os.path.join("data", "Telco-Customer-Churn.csv")
+from src.config import DATA_URL, RAW_DATA_PATH
+
+DEFAULT_DATA_PATH = str(RAW_DATA_PATH)
 
 def download_dataset(url: str = DATA_URL, target_path: str = DEFAULT_DATA_PATH) -> str:
     """
     Downloads the dataset from the URL if it does not already exist locally.
     """
-    os.makedirs(os.path.dirname(target_path), exist_ok=True)
+    parent_dir = os.path.dirname(target_path)
+    if parent_dir:
+        os.makedirs(parent_dir, exist_ok=True)
     if not os.path.exists(target_path):
         print(f"Downloading dataset from {url}...")
         urllib.request.urlretrieve(url, target_path)
