@@ -3,6 +3,7 @@ Real-time & Batch Model Inference Module.
 Handles loading model artifacts, constructing feature vectors, predicting churn, and assembling response payloads.
 """
 
+import math
 import os
 import pickle
 from typing import Dict, Any, Optional
@@ -11,6 +12,89 @@ from src.config import MODEL_PATH, FEATURE_NAMES
 from src.clv import calculate_clv
 from src.recommendations import get_recommendations, get_risk_tier
 from src.explainability import explain_prediction_heuristic
+
+
+REQUIRED_FIELDS = ("tenure", "MonthlyCharges", "Contract")
+
+ALLOWED_VALUES = {
+    "gender": ("Female", "Male"),
+    "SeniorCitizen": ("0", "1", "Yes", "No", "true", "True", "false", "False"),
+    "Partner": ("Yes", "No"),
+    "Dependents": ("Yes", "No"),
+    "PhoneService": ("Yes", "No"),
+    "MultipleLines": ("Yes", "No", "No phone service"),
+    "InternetService": ("DSL", "Fiber optic", "No"),
+    "OnlineSecurity": ("Yes", "No", "No internet service"),
+    "OnlineBackup": ("Yes", "No", "No internet service"),
+    "DeviceProtection": ("Yes", "No", "No internet service"),
+    "TechSupport": ("Yes", "No", "No internet service"),
+    "StreamingTV": ("Yes", "No", "No internet service"),
+    "StreamingMovies": ("Yes", "No", "No internet service"),
+    "Contract": ("Month-to-month", "One year", "Two year"),
+    "PaperlessBilling": ("Yes", "No"),
+    "PaymentMethod": (
+        "Electronic check",
+        "Mailed check",
+        "Bank transfer (automatic)",
+        "Credit card (automatic)",
+    ),
+}
+
+
+def _parse_number(value: Any) -> Optional[float]:
+    if isinstance(value, bool):
+        return None
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return None
+    if math.isnan(num) or math.isinf(num):
+        return None
+    return num
+
+
+def validate_customer_input(data: Dict[str, Any]) -> Dict[str, str]:
+    """
+    Validates a single customer payload before scoring.
+    Returns a dict mapping field name to a plain error message (empty when valid).
+    """
+    errors: Dict[str, str] = {}
+
+    for field in REQUIRED_FIELDS:
+        if field not in data or data[field] is None or str(data[field]).strip() == "":
+            errors[field] = "This field is required."
+
+    if "tenure" in data and "tenure" not in errors:
+        tenure = _parse_number(data["tenure"])
+        if tenure is None or tenure < 0 or tenure > 240:
+            errors["tenure"] = "Must be a number between 0 and 240."
+
+    if "MonthlyCharges" in data and "MonthlyCharges" not in errors:
+        monthly = _parse_number(data["MonthlyCharges"])
+        if monthly is None or monthly <= 0 or monthly > 1000:
+            errors["MonthlyCharges"] = "Must be a number greater than 0 and at most 1000."
+
+    if "TotalCharges" in data and data["TotalCharges"] is not None and str(data["TotalCharges"]).strip() != "":
+        total = _parse_number(data["TotalCharges"])
+        if total is None or total < 0:
+            errors["TotalCharges"] = "Must be a number greater than or equal to 0."
+
+    for field, allowed in ALLOWED_VALUES.items():
+        if field not in data or field in errors:
+            continue
+        raw_val = data[field]
+        if field == "SeniorCitizen":
+            if isinstance(raw_val, bool):
+                errors[field] = "Must be one of: 0, 1, Yes, No."
+                continue
+            val = str(raw_val).strip()
+            if val not in allowed:
+                errors[field] = "Must be one of: 0, 1, Yes, No."
+        else:
+            if not isinstance(raw_val, str) or raw_val not in allowed:
+                errors[field] = f"Must be one of: {', '.join(allowed)}."
+
+    return errors
 
 
 

@@ -108,6 +108,47 @@ class TestServerAPI(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             self.assertEqual(get_port(["app.py"]), DEFAULT_PORT)
 
+    def test_clean_predict_endpoint_valid(self):
+        payload = json.dumps({
+            "tenure": 2,
+            "MonthlyCharges": 95.5,
+            "TotalCharges": 191.0,
+            "Contract": "Month-to-month",
+            "InternetService": "Fiber optic",
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/predict",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+        with urllib.request.urlopen(req) as resp:
+            self.assertEqual(resp.status, 200)
+            body = json.loads(resp.read().decode("utf-8"))
+        self.assertIn("churn_probability", body)
+        self.assertIn("risk_tier", body)
+        self.assertIn("clv", body)
+
+    def test_clean_predict_endpoint_validation_error_returns_400(self):
+        payload = json.dumps({
+            "tenure": -1,
+            "Contract": "Invalid",
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/predict",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(req)
+        self.assertEqual(ctx.exception.code, 400)
+        body = json.loads(ctx.exception.read().decode("utf-8"))
+        self.assertEqual(body["error"], "Invalid customer input")
+        self.assertIn("tenure", body["details"])
+        self.assertIn("MonthlyCharges", body["details"])
+        self.assertIn("Contract", body["details"])
+
 
 if __name__ == "__main__":
     unittest.main()

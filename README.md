@@ -120,6 +120,54 @@ python main.py --predict
 python -m unittest discover tests
 ```
 
+## Prediction API (`POST /predict`)
+
+Send a JSON customer object to `POST /predict` (also available at `POST /api/predict` for the web UI). Required fields are `tenure` (0 to 240), `MonthlyCharges` (greater than 0 and at most 1000), and `Contract` (`Month-to-month`, `One year`, or `Two year`). Invalid input returns HTTP `400` with an `error` message and a `details` map of field errors.
+
+Sample request:
+
+```json
+{
+  "tenure": 2,
+  "MonthlyCharges": 95.5,
+  "TotalCharges": 191.0,
+  "Contract": "Month-to-month",
+  "InternetService": "Fiber optic",
+  "TechSupport": "No",
+  "OnlineSecurity": "No",
+  "PaymentMethod": "Electronic check"
+}
+```
+
+Sample response (`200 OK`):
+
+```json
+{
+  "churn_probability": 0.8448,
+  "risk_tier": "HIGH",
+  "clv": {
+    "expected_remaining_months": 3.3,
+    "clv_value": 112.35,
+    "undiscounted_revenue": 315.15,
+    "annualized_value": 1146.0
+  },
+  "recommendations": [
+    {
+      "action": "Contract Upgrade Incentive",
+      "detail": "Offer a 15% discount or streaming bundle upgrade to transition from Month-to-Month to a 1-Year or 2-Year Contract.",
+      "impact": "Reduces churn hazard rate by up to 94%"
+    }
+  ],
+  "explanation": [
+    {
+      "factor": "Month-to-month Contract",
+      "direction": "RISK",
+      "weight": "+35%"
+    }
+  ]
+}
+```
+
 ## Test Set Metrics (N=1,409, threshold=0.50)
 
 These numbers come from evaluating the models on the 20% stratified test split (`random_state=42`) with `src/preprocessing.py`:

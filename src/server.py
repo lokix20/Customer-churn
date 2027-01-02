@@ -8,7 +8,7 @@ import os
 import urllib.parse
 
 from src.config import DEFAULT_PORT, TEMPLATES_DIR, STATIC_DIR
-from src.inference import predictor
+from src.inference import predictor, validate_customer_input
 from src.recommendations import SAMPLE_PERSONAS
 
 
@@ -77,7 +77,7 @@ class ChurnPlatformHandler(http.server.BaseHTTPRequestHandler):
         parsed_url = urllib.parse.urlparse(self.path)
         url_path = parsed_url.path
 
-        if url_path == "/api/predict":
+        if url_path in ("/predict", "/api/predict"):
             raw_length = self.headers.get("Content-Length", "0")
             try:
                 length = int(raw_length)
@@ -96,6 +96,11 @@ class ChurnPlatformHandler(http.server.BaseHTTPRequestHandler):
 
             if not isinstance(data, dict):
                 self._send_json(400, {"error": "JSON payload must be an object"})
+                return
+
+            errors = validate_customer_input(data)
+            if errors:
+                self._send_json(400, {"error": "Invalid customer input", "details": errors})
                 return
 
             try:

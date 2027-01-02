@@ -4,7 +4,7 @@ Unit tests for model inference and feature building.
 
 import unittest
 import pandas as pd
-from src.inference import predictor, ChurnPredictor
+from src.inference import predictor, ChurnPredictor, validate_customer_input
 from src.config import FEATURE_NAMES
 
 
@@ -50,6 +50,28 @@ class TestInference(unittest.TestCase):
         self.assertEqual(vec["InternetService_No"].iloc[0], 1.0)
         self.assertEqual(vec["TechSupport_No internet service"].iloc[0], 1.0)
         self.assertEqual(vec["OnlineSecurity_No internet service"].iloc[0], 1.0)
+
+    def test_validate_customer_input_valid(self):
+        errors = validate_customer_input(self.sample_customer)
+        self.assertEqual(errors, {})
+
+    def test_validate_customer_input_reports_errors(self):
+        errors = validate_customer_input({
+            "tenure": -5,
+            "MonthlyCharges": "abc",
+            "Contract": "Five year",
+            "TotalCharges": -10,
+        })
+        self.assertIn("tenure", errors)
+        self.assertIn("MonthlyCharges", errors)
+        self.assertIn("Contract", errors)
+        self.assertIn("TotalCharges", errors)
+
+    def test_validate_customer_input_missing_required(self):
+        errors = validate_customer_input({})
+        self.assertIn("tenure", errors)
+        self.assertIn("MonthlyCharges", errors)
+        self.assertIn("Contract", errors)
 
 
 if __name__ == "__main__":
