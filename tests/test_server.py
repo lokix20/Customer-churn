@@ -3,12 +3,16 @@ Unit tests for HTTP API endpoints in src.server.
 """
 
 import json
+import os
 import threading
 import unittest
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
+from unittest.mock import patch
 
+from app import get_port
+from src.config import DEFAULT_PORT
 from src.server import ChurnPlatformHandler
 
 
@@ -96,6 +100,13 @@ class TestServerAPI(unittest.TestCase):
             html = resp.read().decode("utf-8")
         self.assertNotIn("view-concepts", html)
         self.assertNotIn("ML concepts", html)
+
+    def test_app_get_port_uses_env_var_and_cli_arg(self):
+        with patch.dict(os.environ, {"PORT": "10000"}, clear=False):
+            self.assertEqual(get_port(["app.py"]), 10000)
+            self.assertEqual(get_port(["app.py", "8080"]), 8080)
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(get_port(["app.py"]), DEFAULT_PORT)
 
 
 if __name__ == "__main__":

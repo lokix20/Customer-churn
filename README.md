@@ -8,29 +8,25 @@ Built by Loknath and Thanush as a data science domain project.
 
 ## Screenshots
 
-### Web Dashboard
-
-Main view of the web app showing the customer profile simulator and churn risk overview.
-
-![Web dashboard](docs/images/dashboard.png)
-
-### Customer Prediction and Retention Actions
-
-Scored customer output showing churn probability, risk tier, remaining CLV estimate, factor notes, and retention actions.
-
-![Customer prediction view](docs/images/prediction.png)
-
 ### Global SHAP Explainability
 
 Global SHAP summary plot from `notebooks/06_explainability.ipynb` showing top churn drivers across customers.
 
 ![SHAP summary plot](docs/images/shap.png)
 
-### Customer Segmentation Matrix
+### Global SHAP Feature Importance
 
-2x2 risk-value segmentation plot from `notebooks/09_segmentation.ipynb` grouping customers by churn risk and CLV.
+Bar chart ranking the top churn features by mean absolute SHAP value.
 
-![Customer segmentation matrix](docs/images/segmentation.png)
+![SHAP global importance](docs/images/shap_global_importance.png)
+
+### Single-Customer SHAP Explanations
+
+SHAP waterfall plots comparing a high-risk customer and a low-risk customer.
+
+![SHAP high-risk customer](docs/images/shap_customer_high_risk.png)
+
+![SHAP low-risk customer](docs/images/shap_customer_low_risk.png)
 
 ## Repository Structure
 
