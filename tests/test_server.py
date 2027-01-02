@@ -66,6 +66,9 @@ class TestServerAPI(unittest.TestCase):
         self.assertIn("clv", body)
         self.assertIn("recommendations", body)
         self.assertIn("explanation", body)
+        self.assertIn("reasons", body)
+        self.assertIn("pushing_up", body["reasons"])
+        self.assertIn("pushing_down", body["reasons"])
 
     def test_predict_invalid_json_returns_400(self):
         req = urllib.request.Request(
@@ -100,6 +103,8 @@ class TestServerAPI(unittest.TestCase):
             html = resp.read().decode("utf-8")
         self.assertNotIn("view-concepts", html)
         self.assertNotIn("ML concepts", html)
+        self.assertIn("Reasons pushing churn risk up", html)
+        self.assertIn("Reasons pushing churn risk down", html)
 
     def test_app_get_port_uses_env_var_and_cli_arg(self):
         with patch.dict(os.environ, {"PORT": "10000"}, clear=False):

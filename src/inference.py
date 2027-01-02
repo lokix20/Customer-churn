@@ -10,7 +10,7 @@ import pandas as pd
 from src.config import MODEL_PATH, FEATURE_NAMES
 from src.clv import calculate_clv
 from src.recommendations import get_recommendations, get_risk_tier
-from src.explainability import explain_prediction_heuristic
+from src.explainability import explain_prediction_heuristic, explain_prediction_reasons
 
 
 
@@ -130,21 +130,27 @@ class ChurnPredictor:
         """
         Full evaluation: churn probability, risk tier, CLV estimate, and retention recommendations.
         """
-        prob = self.predict_churn_probability(data)
+        X_df = self.build_feature_vector(data)
+        if self.model is not None:
+            prob = float(self.model.predict_proba(X_df)[0, 1])
+        else:
+            prob = self.predict_churn_probability(data)
         tier = get_risk_tier(prob)
         monthly_charges = float(data.get("MonthlyCharges", 70.0))
         tenure = float(data.get("tenure", 12.0))
-        
+
         clv_info = calculate_clv(monthly_charges=monthly_charges, tenure=tenure, churn_prob=prob)
         recommendations = get_recommendations(data, prob)
         explanation = explain_prediction_heuristic(data)
-        
+        reasons = explain_prediction_reasons(data, model=self.model, X_df=X_df)
+
         return {
             "churn_probability": round(prob, 4),
             "risk_tier": tier,
             "clv": clv_info,
             "recommendations": recommendations,
-            "explanation": explanation
+            "explanation": explanation,
+            "reasons": reasons,
         }
 
 
