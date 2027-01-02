@@ -6,6 +6,32 @@ Python project for predicting customer churn, estimating remaining customer life
 
 Built by Loknath and Thanush as a data science domain project.
 
+## Screenshots
+
+### Web Dashboard
+
+Main view of the web app showing the customer profile simulator and churn risk overview.
+
+![Web dashboard](docs/images/dashboard.png)
+
+### Customer Prediction and Retention Actions
+
+Scored customer output showing churn probability, risk tier, remaining CLV estimate, factor notes, and retention actions.
+
+![Customer prediction view](docs/images/prediction.png)
+
+### Global SHAP Explainability
+
+Global SHAP summary plot from `notebooks/06_explainability.ipynb` showing top churn drivers across customers.
+
+![SHAP summary plot](docs/images/shap.png)
+
+### Customer Segmentation Matrix
+
+2x2 risk-value segmentation plot from `notebooks/09_segmentation.ipynb` grouping customers by churn risk and CLV.
+
+![Customer segmentation matrix](docs/images/segmentation.png)
+
 ## Repository Structure
 
 ```text
@@ -108,3 +134,15 @@ These numbers come from evaluating the models on the 20% stratified test split (
 | Random Forest | 0.8423 | 0.6559 | 0.5237 | 0.7968 | 0.6320 |
 | XGBoost (`src/model_trainer.py`) | 0.8452 | 0.6601 | 0.5230 | 0.7888 | 0.6290 |
 | XGBoost (saved `models/xgb_churn.pkl`) | 0.8475 | 0.6669 | 0.5126 | 0.8155 | 0.6295 |
+
+## Limits and Future Work
+
+- This project uses the public IBM Telco Customer Churn dataset (7,043 rows). It does not use real company customer data.
+- Retention campaign costs and offer conversion rates are not tracked in the dataset. Cost settings (`$500` false negative and `$50` false positive) and retention action impact notes are fixed assumptions.
+- The web app uses probability-based CLV (`src/clv.py`) and rule-based factor notes (`src/explainability.py`). Full SHAP plots and Lifelines survival curves run in `notebooks/06_explainability.ipynb` and `notebooks/08_clv_survival.ipynb`.
+- With more time, we would serve notebook SHAP values and survival curves directly from the prediction API, validate on real company billing and support records, and measure retention offer results with A/B tests.
+
+## Team and Contributions
+
+- **Loknath Mundru**: preprocessing, modelling, threshold, web app, and integration.
+- **Thanush Masika**: EDA, SHAP, CLV, survival analysis, and segmentation.

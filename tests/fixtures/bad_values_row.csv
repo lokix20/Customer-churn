@@ -1,0 +1,2 @@
+customerID,gender,SeniorCitizen,Partner,Dependents,tenure,PhoneService,MultipleLines,InternetService,OnlineSecurity,OnlineBackup,DeviceProtection,TechSupport,StreamingTV,StreamingMovies,Contract,PaperlessBilling,PaymentMethod,MonthlyCharges,TotalCharges
+BAD-VAL-001,Female,0,No,No,abc,Yes,No,Fiber optic,No,No,No,No,Yes,Yes,Five year,Yes,Electronic check,-50.00,not_a_number

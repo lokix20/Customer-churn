@@ -1,0 +1,2 @@
+customerID,gender,SeniorCitizen,Partner,Dependents,tenure,PhoneService,MultipleLines,InternetService,OnlineSecurity,OnlineBackup,DeviceProtection,TechSupport,StreamingTV,StreamingMovies,PaperlessBilling,PaymentMethod,TotalCharges
+BAD-MISS-001,Female,0,No,No,4,Yes,No,Fiber optic,No,No,No,No,Yes,Yes,Yes,Electronic check,394.00
