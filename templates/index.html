@@ -475,30 +475,30 @@
                 </div>
                 <div>
                   <h3 class="text-sm font-semibold text-ink flex items-center gap-2">
-                    SHAP Model Explainability
-                    <span class="text-xs font-normal px-2 py-1 rounded-field bg-paper-3 text-ink-2 border border-rule">Local Feature Attributions</span>
+                    Why This Churn Risk Score?
+                    <span class="text-xs font-normal px-2 py-1 rounded-field bg-paper-3 text-ink-2 border border-rule">Top Prediction Reasons</span>
                     <span id="shapRecalcSpinner" class="text-xs px-2 py-1 rounded-field bg-paper-3 text-ink-2 border border-rule opacity-0 transition-opacity duration-150 flex items-center gap-1">
-                      <span data-lucide="loader-2" class="w-3 h-3 animate-spin"></span> Live SHAP
+                      <span data-lucide="loader-2" class="w-3 h-3 animate-spin"></span> Updating
                     </span>
                   </h3>
                 </div>
               </div>
               <div class="flex items-center gap-3 text-xs">
                 <span class="flex items-center gap-1.5 text-risk">
-                  <span class="w-2.5 h-2.5 rounded-field bg-risk"></span> Positive (+Churn Risk)
+                  <span class="w-2.5 h-2.5 rounded-field bg-risk"></span> Pushes Risk Up
                 </span>
                 <span class="flex items-center gap-1.5 text-ok">
-                  <span class="w-2.5 h-2.5 rounded-field bg-ok"></span> Negative (-Churn Risk)
+                  <span class="w-2.5 h-2.5 rounded-field bg-ok"></span> Pushes Risk Down
                 </span>
               </div>
             </div>
 
             <p class="text-xs text-muted mb-4">
-              Additive SHAP impact scores decompose the model’s prediction baseline (+0.26 avg) for this specific customer profile:
+              Top reasons behind this customer prediction, split into factors raising risk and factors lowering risk:
             </p>
 
-            <!-- Dynamic Horizontal Bar Chart Container -->
-            <div class="space-y-3" id="shapBarsContainer">
+            <!-- Dynamic Split Reasons Container -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="shapBarsContainer">
               <!-- Rendered dynamically -->
             </div>
 
@@ -1829,7 +1829,7 @@
       const retrievable = postInterventionVal - baselineCLV;
       document.getElementById('retrievableCLVAmount').innerText = `+$${Math.max(150, Math.round(retrievable)).toLocaleString()}`;
 
-      renderShapFromPayload(payload, prob);
+      renderShapFromPayload(payload, prob, result.reasons || null);
       updateVisualizerCharts();
     }
 
@@ -1837,71 +1837,124 @@
       instantLocalRecalc(p);
     }
 
-    // Requirement 1: Smooth CSS-Transitioned SHAP Waterfall Rendering
-    function renderShapFromPayload(p, prob) {
+    function buildClientFallbackReasons(p) {
+      const up = [];
+      const down = [];
+      if (p.Contract === "Month-to-month") {
+        up.push({ label: "Month-to-month contract (can cancel anytime)", impact: 0.35, impact_text: "+0.35" });
+      } else if (p.Contract === "Two year") {
+        down.push({ label: "Has a two-year contract", impact: -0.40, impact_text: "-0.40" });
+      } else {
+        down.push({ label: "Has a one-year contract", impact: -0.22, impact_text: "-0.22" });
+      }
+
+      if (p.tenure <= 6) {
+        up.push({ label: `New customer (${p.tenure} months with company)`, impact: 0.25, impact_text: "+0.25" });
+      } else if (p.tenure <= 12) {
+        up.push({ label: `Short tenure (${p.tenure} months with company)`, impact: 0.14, impact_text: "+0.14" });
+      } else {
+        down.push({ label: `Longer tenure (${p.tenure} months with company)`, impact: -0.24, impact_text: "-0.24" });
+      }
+
+      if (p.InternetService === "Fiber optic") {
+        up.push({ label: "Uses fiber optic internet", impact: 0.20, impact_text: "+0.20" });
+      } else if (p.InternetService === "No") {
+        down.push({ label: "Phone-only plan (no internet)", impact: -0.15, impact_text: "-0.15" });
+      } else {
+        down.push({ label: "Uses DSL internet", impact: -0.08, impact_text: "-0.08" });
+      }
+
+      if (p.MonthlyCharges >= 80) {
+        up.push({ label: `High monthly bill ($${parseFloat(p.MonthlyCharges).toFixed(2)})`, impact: 0.15, impact_text: "+0.15" });
+      }
+      if (p.TechSupport === "Yes") {
+        down.push({ label: "Has tech support add-on", impact: -0.15, impact_text: "-0.15" });
+      } else if (p.InternetService !== "No") {
+        up.push({ label: "No tech support add-on", impact: 0.10, impact_text: "+0.10" });
+      }
+      if (p.OnlineSecurity === "Yes") {
+        down.push({ label: "Has online security add-on", impact: -0.12, impact_text: "-0.12" });
+      }
+      if (p.PaymentMethod === "Electronic check") {
+        up.push({ label: "Pays by electronic check", impact: 0.14, impact_text: "+0.14" });
+      } else if (p.PaymentMethod.includes("automatic")) {
+        down.push({ label: "Uses automatic payment", impact: -0.14, impact_text: "-0.14" });
+      }
+      return { pushing_up: up.slice(0, 4), pushing_down: down.slice(0, 4) };
+    }
+
+    function renderReasonColumn(title, items, isRisk) {
+      const box = document.createElement('div');
+      box.className = `p-3.5 rounded-sheet border ${isRisk ? 'border-line-risk bg-tint-risk' : 'border-line-ok bg-tint-ok'}`;
+
+      const heading = document.createElement('div');
+      heading.className = `text-xs font-semibold mb-2.5 flex items-center justify-between ${isRisk ? 'text-risk' : 'text-ok'}`;
+      heading.innerText = title;
+      box.appendChild(heading);
+
+      if (!items || items.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'text-xs text-muted';
+        empty.innerText = isRisk ? 'No strong factors pushing risk up.' : 'No strong factors lowering risk.';
+        box.appendChild(empty);
+        return box;
+      }
+
+      const list = document.createElement('div');
+      list.className = 'space-y-2.5';
+      items.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'space-y-1';
+
+        const header = document.createElement('div');
+        header.className = 'flex justify-between items-center gap-2 text-xs';
+        const lbl = document.createElement('span');
+        lbl.className = 'text-ink font-medium';
+        lbl.innerText = item.label;
+        const val = document.createElement('span');
+        val.className = `font-semibold shrink-0 ${isRisk ? 'text-risk' : 'text-ok'}`;
+        val.innerText = item.impact_text || `${item.impact >= 0 ? '+' : ''}${Number(item.impact).toFixed(2)}`;
+        header.appendChild(lbl);
+        header.appendChild(val);
+
+        const track = document.createElement('div');
+        track.className = 'w-full bg-paper-3 rounded-full h-1.5 overflow-hidden border border-rule';
+        const bar = document.createElement('div');
+        const widthPct = Math.min(100, Math.max(15, Math.abs(Number(item.impact) || 0.2) * 140));
+        bar.className = `h-full rounded-full ${isRisk ? 'bg-risk' : 'bg-ok'}`;
+        bar.style.width = `${widthPct}%`;
+        track.appendChild(bar);
+
+        row.appendChild(header);
+        row.appendChild(track);
+        list.appendChild(row);
+      });
+      box.appendChild(list);
+      return box;
+    }
+
+    // Render top reasons split into pushing risk up and pushing risk down
+    function renderShapFromPayload(p, prob, apiReasons) {
       const container = document.getElementById('shapBarsContainer');
       if (!container) return;
-      
-      let contractVal = p.Contract === "Month-to-month" ? +0.28 : (p.Contract === "Two year" ? -0.34 : -0.12);
-      let tenureVal = -(p.tenure / 72 * 0.38);
-      let internetVal = p.InternetService === "Fiber optic" ? +0.19 : (p.InternetService === "No" ? -0.18 : -0.05);
-      let chargesVal = +(((p.MonthlyCharges - 18) / 102) * 0.22);
-      let supportVal = (p.TechSupport === "Yes" || p.OnlineSecurity === "Yes") ? -0.18 : +0.14;
-      let paymentVal = p.PaymentMethod === "Electronic check" ? +0.13 : -0.12;
 
-      const features = [
-        { id: 'contract', label: `Contract Term (${p.Contract})`, val: contractVal },
-        { id: 'tenure', label: `Customer Tenure (${p.tenure} mos)`, val: tenureVal },
-        { id: 'internet', label: `Internet Backbone (${p.InternetService})`, val: internetVal },
-        { id: 'charges', label: `Monthly Charges ($${parseFloat(p.MonthlyCharges).toFixed(2)})`, val: chargesVal },
-        { id: 'support', label: `Tech Support & Security (${p.TechSupport === "Yes" ? "Protected" : "Unshielded"})`, val: supportVal },
-        { id: 'payment', label: `Payment Routing (${p.PaymentMethod.includes('automatic') ? "Auto-Debit" : "Manual"})`, val: paymentVal }
-      ];
+      const reasons = apiReasons && (apiReasons.pushing_up || apiReasons.pushing_down)
+        ? apiReasons
+        : buildClientFallbackReasons(p);
 
-      // Reuse or initialize stable DOM nodes to preserve CSS animations
-      features.forEach(item => {
-        let row = document.getElementById(`shap-row-${item.id}`);
-        const isPushingUp = item.val >= 0;
-        const colorClass = isPushingUp ? 'bg-risk' : 'bg-ok';
-        const textColor = isPushingUp ? 'text-risk' : 'text-ok';
-        const sign = isPushingUp ? '+' : '';
-        const widthPct = Math.min(100, Math.max(12, Math.abs(item.val) * 220));
+      const up = reasons.pushing_up || [];
+      const down = reasons.pushing_down || [];
 
-        if (!row) {
-          row = document.createElement('div');
-          row.id = `shap-row-${item.id}`;
-          row.className = 'space-y-1';
-          row.innerHTML = `
-            <div class="flex justify-between items-center text-xs">
-              <span class="shap-label text-ink-2 font-medium">${item.label}</span>
-              <span class="shap-val ${textColor} font-semibold">${sign}${item.val.toFixed(2)} SHAP</span>
-            </div>
-            <div class="shap-track w-full bg-paper-3 rounded-full h-2 overflow-hidden flex ${isPushingUp ? 'justify-start' : 'justify-end'} border border-rule">
-              <div class="shap-bar ${colorClass} shap-bar-fill h-full rounded-full" style="width: ${widthPct}%"></div>
-            </div>
-          `;
-          container.appendChild(row);
-        } else {
-          // Smooth update without DOM recreation
-          const labelSpan = row.querySelector('.shap-label');
-          const valSpan = row.querySelector('.shap-val');
-          const track = row.querySelector('.shap-track');
-          const bar = row.querySelector('.shap-bar');
+      container.innerHTML = '';
+      container.appendChild(renderReasonColumn('Reasons pushing churn risk up', up, true));
+      container.appendChild(renderReasonColumn('Reasons pushing churn risk down', down, false));
 
-          if (labelSpan) labelSpan.innerText = item.label;
-          if (valSpan) {
-            valSpan.className = `shap-val ${textColor} font-semibold`;
-            valSpan.innerText = `${sign}${item.val.toFixed(2)} SHAP`;
-          }
-          if (track) {
-            track.className = `shap-track w-full bg-paper-3 rounded-full h-2 overflow-hidden flex ${isPushingUp ? 'justify-start' : 'justify-end'} border border-rule`;
-          }
-          if (bar) {
-            bar.className = `shap-bar ${colorClass} shap-bar-fill h-full rounded-full`;
-            bar.style.width = `${widthPct}%`;
-          }
-        }
-      });
+      const narrative = document.getElementById('shapNarrative');
+      if (narrative) {
+        const topUp = up.length > 0 ? up[0].label : 'none';
+        const topDown = down.length > 0 ? down[0].label : 'none';
+        narrative.innerText = `Main reason raising risk: ${topUp}. Main reason lowering risk: ${topDown}.`;
+      }
     }
 
     async function runSimulatedInference() {

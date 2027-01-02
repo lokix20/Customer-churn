@@ -6,6 +6,14 @@ Python project for predicting customer churn, estimating remaining customer life
 
 Built by Loknath and Thanush as a data science domain project.
 
+## Live Demo
+
+Open the live demo: https://telco-churn-clv.onrender.com
+
+Health check: https://telco-churn-clv.onrender.com/api/health
+
+The demo runs on a free Render instance, so the first load after a gap can take some time.
+
 ## Screenshots
 
 ### Global SHAP Explainability
