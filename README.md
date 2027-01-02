@@ -1,5 +1,7 @@
 # IBM Telco Customer Churn Prediction and CLV Project
 
+[![Tests](https://github.com/lokix20/Customer-churn/actions/workflows/tests.yml/badge.svg)](https://github.com/lokix20/Customer-churn/actions/workflows/tests.yml)
+
 Python project for predicting customer churn, estimating remaining customer lifetime value (CLV), and suggesting retention actions on the IBM Telco Customer Churn dataset (7,043 rows, 21 columns).
 
 Built by Loknath and Thanush as a data science domain project.
