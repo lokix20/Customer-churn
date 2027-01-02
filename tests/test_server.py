@@ -90,6 +90,13 @@ class TestServerAPI(unittest.TestCase):
             urllib.request.urlopen(f"http://127.0.0.1:{self.port}/api/unknown")
         self.assertEqual(ctx.exception.code, 404)
 
+    def test_index_page_excludes_ml_concepts_section(self):
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/") as resp:
+            self.assertEqual(resp.status, 200)
+            html = resp.read().decode("utf-8")
+        self.assertNotIn("view-concepts", html)
+        self.assertNotIn("ML concepts", html)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -48,7 +48,6 @@
         <nav class="app-tabs" aria-label="Views">
           <button type="button" onclick="switchView('dashboard')" id="tabBtn-dashboard" class="app-tab is-active">Interactive platform</button>
           <button type="button" onclick="switchView('visualizer')" id="tabBtn-visualizer" class="app-tab">Retention visualizer</button>
-          <button type="button" onclick="switchView('concepts')" id="tabBtn-concepts" class="app-tab">ML concepts</button>
         </nav>
 
         <div class="app-actions">
@@ -882,368 +881,6 @@
 
     </div>
 
-    <!-- VIEW 3: ACADEMIC ML CONCEPTS & TEACHER DEFENSE HUB -->
-    <div id="view-concepts" class="hidden container-app py-6 flex-1 flex flex-col gap-6 w-full">
-      
-      <!-- HEADER BANNER FOR ACADEMIC HUB -->
-      <div class="panel rounded-sheet p-6 border border-line-caution relative overflow-hidden bg-paper-2">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="space-y-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-tint-caution text-caution border border-line-caution flex items-center gap-1.5">
-                <span data-lucide="award" class="w-3.5 h-3.5"></span> Academic Project Defense Guide
-              </span>
-              <span class="text-xs text-muted">IBM Telco Customer Churn & CLV Intelligence System</span>
-            </div>
-            <h2 class="text-2xl font-semibold text-ink">
-              Machine Learning Concepts, Math & Engineering Pipeline
-            </h2>
-            <p class="text-xs text-ink-2 max-w-4xl leading-relaxed">
-              This interactive defense hub details every theoretical principle, mathematical equation, data leakage prevention protocol, machine learning algorithm, survival analysis model, and business optimization strategy implemented throughout the 9 Jupyter notebooks and production codebase.
-            </p>
-          </div>
-          
-          <div class="flex items-center gap-3 shrink-0">
-            <div class="p-3 rounded-sheet bg-paper-3 border border-rule text-center">
-              <span class="text-xs font-semibold text-muted block">Total Pipeline Notebooks</span>
-              <span class="text-lg font-semibold text-caution">01 → 09</span>
-            </div>
-            <div class="p-3 rounded-sheet bg-paper-3 border border-rule text-center">
-              <span class="text-xs font-semibold text-muted block">Dataset Records</span>
-              <span class="text-lg font-semibold text-ink-2">7,043</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- INTERACTIVE CONCEPT CATEGORIES GRID -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
-        <!-- CONCEPT CARD 1: DATA INGESTION & LEAKAGE SAFEGUARDS -->
-        <div class="panel rounded-sheet p-5 border border-rule flex flex-col justify-between hover:border-line-accent transition-colors">
-          <div>
-            <div class="flex items-center justify-between pb-3 mb-3 border-b border-rule">
-              <span class="text-xs font-semibold text-ink-2 flex items-center gap-1.5">
-                <span data-lucide="database" class="w-4 h-4"></span> 1. Ingestion & Preprocessing
-              </span>
-              <span class="concept-tag px-2 py-1 rounded-field text-xs font-semibold">01_loading & 03_prep</span>
-            </div>
-            <h3 class="text-base font-semibold text-ink mb-2">Zero Data-Leakage Protocol</h3>
-            <p class="text-xs text-ink-2 mb-3 leading-relaxed">
-              Standard flaw in student ML projects: applying imputation or scaling on the full dataset before splitting. Our pipeline enforces strict segregation:
-            </p>
-            <ul class="space-y-2 text-xs text-muted list-disc list-inside">
-              <li><strong class="text-ink">Stratified Train/Test Split (80/20):</strong> Preserves original target ratio (26.54% churn) across folds.</li>
-              <li><strong class="text-ink">Whitespace & Type Coercion:</strong> Coerces 11 empty space string values in <code class="text-ink-2">TotalCharges</code> to NaN.</li>
-              <li><strong class="text-ink">Train-Fitted Median Imputation:</strong> <code class="text-ink-2">SimpleImputer(strategy='median')</code> fits on <code class="text-ink-2">X_train</code> ONLY, preventing test set leakage.</li>
-              <li><strong class="text-ink">One-Hot Encoding with Dummy Trap Prevention:</strong> Encodes categorical variables using <code class="text-ink-2">drop_first=True</code> ($k-1$ dummies).</li>
-              <li><strong class="text-ink">Z-Score Standard Scaling:</strong> <code class="text-ink-2">StandardScaler()</code> scales features based exclusively on training distribution ($\mu_{\text{train}}, \sigma_{\text{train}}$).</li>
-            </ul>
-          </div>
-          <div class="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs text-ink-2">
-            <span>Reference: src/preprocessing.py</span>
-            <span data-lucide="check-circle-2" class="w-4 h-4 text-ok"></span>
-          </div>
-        </div>
-
-        <!-- CONCEPT CARD 2: CLASS IMBALANCE & SAMPLING -->
-        <div class="panel rounded-sheet p-5 border border-rule flex flex-col justify-between hover:border-line-accent transition-colors">
-          <div>
-            <div class="flex items-center justify-between pb-3 mb-3 border-b border-rule">
-              <span class="text-xs font-semibold text-risk flex items-center gap-1.5">
-                <span data-lucide="scale" class="w-4 h-4"></span> 2. Class Imbalance Handling
-              </span>
-              <span class="concept-tag px-2 py-1 rounded-field text-xs font-semibold">04_churn_models</span>
-            </div>
-            <h3 class="text-base font-semibold text-ink mb-2">Imbalanced Learning & Resampling</h3>
-            <p class="text-xs text-ink-2 mb-3 leading-relaxed">
-              The dataset contains 73.4% Retained vs. 26.6% Churn (2.76:1 ratio). Naive accuracy is misleading (73% by predicting zero):
-            </p>
-            <ul class="space-y-2 text-xs text-muted list-disc list-inside">
-              <li><strong class="text-ink">SMOTE (Synthetic Minority Over-sampling):</strong> Synthesizes minority samples along $k$-nearest neighbor vectors in feature space.</li>
-              <li><strong class="text-ink">Algorithm Class Weighting:</strong> Uses <code class="text-ink-2">scale_pos_weight = (N_{neg} / N_{pos}) \approx 2.76</code> in XGBoost to penalize false negatives.</li>
-              <li><strong class="text-ink">Stratified $K$-Fold Cross Validation:</strong> 5-fold stratification ensures balanced validation splits for hyperparameter tuning.</li>
-              <li><strong class="text-ink">Evaluation Metrics Focus:</strong> Prioritizes <strong>PR-AUC (0.6669), ROC-AUC (0.8475), and Recall (0.8155)</strong> over pure accuracy.</li>
-            </ul>
-          </div>
-          <div class="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs text-risk">
-            <span>Recall Target: &gt; 80% Churn Capture</span>
-            <span data-lucide="check-circle-2" class="w-4 h-4 text-ok"></span>
-          </div>
-        </div>
-
-        <!-- CONCEPT CARD 3: 3-MODEL COMPARISON -->
-        <div class="panel rounded-sheet p-5 border border-rule flex flex-col justify-between hover:border-line-accent transition-colors">
-          <div>
-            <div class="flex items-center justify-between pb-3 mb-3 border-b border-rule">
-              <span class="text-xs font-semibold text-ink-2 flex items-center gap-1.5">
-                <span data-lucide="trophy" class="w-4 h-4"></span> 3. Model Comparison
-              </span>
-              <span class="concept-tag px-2 py-1 rounded-field text-xs font-semibold">04 & 05 Notebooks</span>
-            </div>
-            <h3 class="text-base font-semibold text-ink mb-2">Classifiers Evaluated on Test Set (N=1,409)</h3>
-            <div class="overflow-x-auto my-2">
-              <table class="w-full text-xs text-left border-collapse">
-                <thead>
-                  <tr class="border-b border-rule text-muted">
-                    <th class="py-1">Model</th>
-                    <th class="py-1">Recall</th>
-                    <th class="py-1">F1</th>
-                    <th class="py-1 text-ink-2">AUC-ROC</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-rule text-ink-2">
-                  <tr>
-                    <td class="py-1 text-muted">Logistic Reg.</td>
-                    <td class="py-1">0.7807</td>
-                    <td class="py-1">0.6134</td>
-                    <td class="py-1">0.8412</td>
-                  </tr>
-                  <tr>
-                    <td class="py-1 text-muted">Random Forest</td>
-                    <td class="py-1">0.7968</td>
-                    <td class="py-1">0.6320</td>
-                    <td class="py-1">0.8423</td>
-                  </tr>
-                  <tr>
-                    <td class="py-1 text-muted">XGBoost (trainer)</td>
-                    <td class="py-1">0.7888</td>
-                    <td class="py-1">0.6290</td>
-                    <td class="py-1">0.8452</td>
-                  </tr>
-                  <tr class="bg-tint-accent font-semibold text-ok">
-                    <td class="py-1">XGBoost (saved)</td>
-                    <td class="py-1">0.8155</td>
-                    <td class="py-1">0.6295</td>
-                    <td class="py-1 text-ok">0.8475</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="text-xs text-muted">
-              Evaluated at threshold 0.50 on the 20% stratified test split (random_state=42).
-            </p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs text-ink-2">
-            <span>Saved Model: models/xgb_churn.pkl</span>
-            <span data-lucide="check-circle-2" class="w-4 h-4 text-ok"></span>
-          </div>
-        </div>
-
-        <!-- CONCEPT CARD 4: SHAP EXPLAINABILITY & GAME THEORY -->
-        <div class="panel rounded-sheet p-5 border border-rule flex flex-col justify-between hover:border-line-accent transition-colors">
-          <div>
-            <div class="flex items-center justify-between pb-3 mb-3 border-b border-rule">
-              <span class="text-xs font-semibold text-caution flex items-center gap-1.5">
-                <span data-lucide="sparkles" class="w-4 h-4"></span> 4. Explainable AI (XAI)
-              </span>
-              <span class="concept-tag px-2 py-1 rounded-field text-xs font-semibold">06_explainability</span>
-            </div>
-            <h3 class="text-base font-semibold text-ink mb-2">SHAP (Shapley Additive exPlanations)</h3>
-            <p class="text-xs text-ink-2 mb-3 leading-relaxed">
-              Moving beyond “black box” machine learning to explain both global feature importance and local single-customer decisions using cooperative game theory:
-            </p>
-            <div class="p-2.5 rounded-sheet bg-paper-3 border border-rule text-xs text-caution mb-3 overflow-x-auto">
-              \phi_i = \sum_{S \subseteq F \setminus \{i\}} \frac{|S|!(|F|-|S|-1)!}{|F|!} [f(S \cup \{i\}) - f(S)]
-            </div>
-            <ul class="space-y-1.5 text-xs text-muted list-disc list-inside">
-              <li><strong class="text-ink">Local Waterfall Plots:</strong> Decomposes log-odds prediction into additive contributions for each individual subscriber.</li>
-              <li><strong class="text-ink">Global Feature Importance:</strong> Uncovers that Contract Type, Tenure, and Tech Support dominate churn probability across the whole population.</li>
-            </ul>
-          </div>
-          <div class="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs text-caution">
-            <span>Reference: src/explainability.py</span>
-            <span data-lucide="check-circle-2" class="w-4 h-4 text-ok"></span>
-          </div>
-        </div>
-
-        <!-- CONCEPT CARD 5: FINANCIAL CLV & DCF FORMULAS -->
-        <div class="panel rounded-sheet p-5 border border-rule flex flex-col justify-between hover:border-line-accent transition-colors">
-          <div>
-            <div class="flex items-center justify-between pb-3 mb-3 border-b border-rule">
-              <span class="text-xs font-semibold text-ok flex items-center gap-1.5">
-                <span data-lucide="dollar-sign" class="w-4 h-4"></span> 5. CLV & Discounted Cash Flow
-              </span>
-              <span class="concept-tag px-2 py-1 rounded-field text-xs font-semibold">07_clv_simple</span>
-            </div>
-            <h3 class="text-base font-semibold text-ink mb-2">Customer Lifetime Value (CLV) Math</h3>
-            <p class="text-xs text-ink-2 mb-3 leading-relaxed">
-              Converts pure ML classification probabilities into actionable balance-sheet financial assets via Discounted Cash Flow (DCF):
-            </p>
-            <div class="p-2.5 rounded-sheet bg-paper-3 border border-rule text-xs text-ok mb-3 overflow-x-auto">
-              CLV = \sum_{m=1}^{T_{\text{rem}}} \frac{\text{MonthlyCharges} \times \text{Margin}}{(1 + r_{\text{month}})^m}
-            </div>
-            <ul class="space-y-1.5 text-xs text-muted list-disc list-inside">
-              <li><strong class="text-ink">Gross Margin ($\gamma$):</strong> Fixed at 40% based on telecom telecom infrastructure operating expenses.</li>
-              <li><strong class="text-ink">Discount Rate ($r$):</strong> Annual cost of capital $10\%$ ($\approx 1\%$ monthly compounding).</li>
-              <li><strong class="text-ink">Expected Remaining Horizon:</strong> $T_{\text{rem}} = \frac{1 - P_{\text{churn}}}{P_{\text{churn}}} \times \kappa$.</li>
-            </ul>
-          </div>
-          <div class="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs text-ok">
-            <span>Reference: src/clv.py</span>
-            <span data-lucide="check-circle-2" class="w-4 h-4 text-ok"></span>
-          </div>
-        </div>
-
-        <!-- CONCEPT CARD 6: SURVIVAL ANALYSIS & HAZARD MODELING -->
-        <div class="panel rounded-sheet p-5 border border-rule flex flex-col justify-between hover:border-line-accent transition-colors">
-          <div>
-            <div class="flex items-center justify-between pb-3 mb-3 border-b border-rule">
-              <span class="text-xs font-semibold text-ink-2 flex items-center gap-1.5">
-                <span data-lucide="trending-up" class="w-4 h-4"></span> 6. Survival Analysis
-              </span>
-              <span class="concept-tag px-2 py-1 rounded-field text-xs font-semibold">08_clv_survival</span>
-            </div>
-            <h3 class="text-base font-semibold text-ink mb-2">Kaplan-Meier & Cox Proportional Hazards</h3>
-            <p class="text-xs text-ink-2 mb-3 leading-relaxed">
-              Standard classification treats tenure as static. Survival analysis accounts for <strong>right-censoring</strong> (customers who haven’t churned yet):
-            </p>
-            <div class="p-2.5 rounded-sheet bg-paper-3 border border-rule text-xs text-ink-2 mb-3 overflow-x-auto">
-              h(t | X) = h_0(t) \exp\left( \sum_{j=1}^p \beta_j X_j \right), \quad S(t) = \prod_{t_i \le t} \left( 1 - \frac{d_i}{n_i} \right)
-            </div>
-            <ul class="space-y-1.5 text-xs text-muted list-disc list-inside">
-              <li><strong class="text-ink">Hazard Ratio ($e^{\beta}$):</strong> Quantifies multiplier on instantaneous churn risk for Fiber Optic vs. DSL.</li>
-              <li><strong class="text-ink">Survival Curve Integration:</strong> Integrates area under the curve to yield true expected lifetime in months.</li>
-            </ul>
-          </div>
-          <div class="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs text-ink-2">
-            <span>Tool: lifelines library</span>
-            <span data-lucide="check-circle-2" class="w-4 h-4 text-ok"></span>
-          </div>
-        </div>
-
-        <!-- CONCEPT CARD 7: COST-SENSITIVE THRESHOLD OPTIMIZATION -->
-        <div class="panel rounded-sheet p-5 border border-rule flex flex-col justify-between hover:border-line-accent transition-colors">
-          <div>
-            <div class="flex items-center justify-between pb-3 mb-3 border-b border-rule">
-              <span class="text-xs font-semibold text-risk flex items-center gap-1.5">
-                <span data-lucide="sliders" class="w-4 h-4"></span> 7. Cost-Sensitive Tuning
-              </span>
-              <span class="concept-tag px-2 py-1 rounded-field text-xs font-semibold">05_tuning</span>
-            </div>
-            <h3 class="text-base font-semibold text-ink mb-2">Cost-Matrix Optimal Thresholds</h3>
-            <p class="text-xs text-ink-2 mb-3 leading-relaxed">
-              Standard 0.5 decision threshold is economically sub-optimal because asymmetric error costs exist in real business:
-            </p>
-            <div class="grid grid-cols-2 gap-2 my-2 text-xs">
-              <div class="p-2 rounded-field bg-tint-risk border border-line-risk text-risk">
-                <span class="block text-xs text-muted">Cost False Negative</span>
-                $500 (Lost Customer)
-              </div>
-              <div class="p-2 rounded-field bg-tint-caution border border-line-caution text-caution">
-                <span class="block text-xs text-muted">Cost False Positive</span>
-                $50 (Wasted Voucher)
-              </div>
-            </div>
-            <p class="text-xs text-muted">
-              By sweeping decision thresholds from 0.05 to 0.95, the <strong>optimal profit-maximizing threshold was found at $P_{\text{thresh}} = 0.32$</strong> instead of default 0.50.
-            </p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs text-risk">
-            <span>Optimal Cutoff: 0.32</span>
-            <span data-lucide="check-circle-2" class="w-4 h-4 text-ok"></span>
-          </div>
-        </div>
-
-        <!-- CONCEPT CARD 8: UNSUPERVISED CUSTOMER SEGMENTATION -->
-        <div class="panel rounded-sheet p-5 border border-rule flex flex-col justify-between hover:border-line-accent transition-colors">
-          <div>
-            <div class="flex items-center justify-between pb-3 mb-3 border-b border-rule">
-              <span class="text-xs font-semibold text-ink-2 flex items-center gap-1.5">
-                <span data-lucide="pie-chart" class="w-4 h-4"></span> 8. Customer Segmentation (Clustering)
-              </span>
-              <span class="concept-tag px-2 py-1 rounded-field text-xs font-semibold">09_segmentation</span>
-            </div>
-            <h3 class="text-base font-semibold text-ink mb-2">Unsupervised $K$-Means & PCA</h3>
-            <p class="text-xs text-ink-2 mb-3 leading-relaxed">
-              Unsupervised clustering partitions the 7,043 customer base into actionable behavioral cohorts:
-            </p>
-            <ul class="space-y-1.5 text-xs text-muted list-disc list-inside">
-              <li><strong class="text-ink">Elbow Curve & Silhouette Scoring:</strong> Identified optimal cluster count $k=3$ archetypes.</li>
-              <li><strong class="text-ink">PCA (Principal Component Analysis):</strong> Reduces 29 dimensions down to 2 principal components explaining &gt; 65% total variance for 2D clustering visualization.</li>
-              <li><strong class="text-ink">Discovered Personas:</strong> <em>Tech Leavers</em>, <em>Price-Sensitive Streamers</em>, and <em>Long-Term Anchors</em>.</li>
-            </ul>
-          </div>
-          <div class="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs text-ink-2">
-            <span>Cluster Algorithm: KMeans(n=3)</span>
-            <span data-lucide="check-circle-2" class="w-4 h-4 text-ok"></span>
-          </div>
-        </div>
-
-        <!-- CONCEPT CARD 9: PRESCRIPTIVE RETENTION ENGINE -->
-        <div class="panel rounded-sheet p-5 border border-rule flex flex-col justify-between hover:border-line-accent transition-colors">
-          <div>
-            <div class="flex items-center justify-between pb-3 mb-3 border-b border-rule">
-              <span class="text-xs font-semibold text-ok flex items-center gap-1.5">
-                <span data-lucide="cpu" class="w-4 h-4"></span> 9. Prescriptive AI Engine
-              </span>
-              <span class="concept-tag px-2 py-1 rounded-field text-xs font-semibold">src/recommendations.py</span>
-            </div>
-            <h3 class="text-base font-semibold text-ink mb-2">Algorithmic Playbook & ROI Optimization</h3>
-            <p class="text-xs text-ink-2 mb-3 leading-relaxed">
-              Bridges predictive intelligence (what *will* happen) with prescriptive intelligence (what *to do*):
-            </p>
-            <ul class="space-y-1.5 text-xs text-muted list-disc list-inside">
-              <li><strong class="text-ink">Risk Tier Categorization:</strong> Low ($&lt; 30\%$), Moderate ($30-60\%$), High ($60-80\%$), Critical ($&gt; 80\%$).</li>
-              <li><strong class="text-ink">Rule-Backed Interventions:</strong> Evaluates specific feature bottlenecks (e.g. Month-to-month + Fiber Optic $\to$ 1-Year renewal discount + Free Tech Support).</li>
-              <li><strong class="text-ink">Net Financial Upside:</strong> $\text{ROI} = (\Delta \text{Retained CLV} - \text{Discount Cost}) / \text{Discount Cost} \times 100\%$.</li>
-            </ul>
-          </div>
-          <div class="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs text-ok">
-            <span>Prescriptive Policy Engine</span>
-            <span data-lucide="check-circle-2" class="w-4 h-4 text-ok"></span>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- FULL END-TO-END PIPELINE ARCHITECTURE FLOWCHART -->
-      <div class="panel rounded-sheet p-6 border border-rule">
-        <h3 class="text-sm font-semibold text-ink mb-4 flex items-center gap-2">
-          <span data-lucide="git-branch" class="w-4 h-4 text-ink-2"></span>
-          End-to-End Machine Learning System Architecture
-        </h3>
-        
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-          <!-- Step 1 -->
-          <div class="p-3.5 rounded-sheet bg-paper-3 border border-rule relative">
-            <span class="w-5 h-5 rounded-full bg-tint-accent text-ink-2 font-semibold flex items-center justify-center text-xs mb-2">1</span>
-            <h4 class="font-semibold text-ink mb-1">Data Ingestion</h4>
-            <p class="text-muted text-xs">IBM Telco raw CSV (7,043 rows, 21 columns). Schema verification and automated download.</p>
-          </div>
-
-          <!-- Step 2 -->
-          <div class="p-3.5 rounded-sheet bg-paper-3 border border-rule relative">
-            <span class="w-5 h-5 rounded-full bg-tint-accent text-ink-2 font-semibold flex items-center justify-center text-xs mb-2">2</span>
-            <h4 class="font-semibold text-ink mb-1">Leak-Free Pipeline</h4>
-            <p class="text-muted text-xs">Stratified split, median imputation on train only, one-hot encoding ($k-1$), and standard scaling.</p>
-          </div>
-
-          <!-- Step 3 -->
-          <div class="p-3.5 rounded-sheet bg-paper-3 border border-rule relative">
-            <span class="w-5 h-5 rounded-full bg-tint-accent text-ink-2 font-semibold flex items-center justify-center text-xs mb-2">3</span>
-            <h4 class="font-semibold text-ink mb-1">Model Training</h4>
-            <p class="text-muted text-xs">3 classifiers evaluated (Logistic Regression, Random Forest, XGBoost) with stratified splitting.</p>
-          </div>
-
-          <!-- Step 4 -->
-          <div class="p-3.5 rounded-sheet bg-paper-3 border border-rule relative">
-            <span class="w-5 h-5 rounded-full bg-tint-accent text-ink-2 font-semibold flex items-center justify-center text-xs mb-2">4</span>
-            <h4 class="font-semibold text-ink mb-1">SHAP & Survival</h4>
-            <p class="text-muted text-xs">Local & global feature attribution with SHAP. Kaplan-Meier and Cox survival hazard modeling.</p>
-          </div>
-
-          <!-- Step 5 -->
-          <div class="p-3.5 rounded-sheet bg-paper-3 border border-line-accent relative bg-tint-accent">
-            <span class="w-5 h-5 rounded-full bg-tint-ok text-ok font-semibold flex items-center justify-center text-xs mb-2">5</span>
-            <h4 class="font-semibold text-ok mb-1">Production Web API</h4>
-            <p class="text-ink-2 text-xs">Pure Python HTTP microservice running live inference and interactive what-if simulation UI.</p>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
     <!-- FOOTER WITH SYSTEM SPECS -->
     <footer class="border-t border-rule bg-paper-2 py-4 text-xs text-muted mt-auto">
       <div class="container-app flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -1253,7 +890,7 @@
           <span class="text-ok flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-ok"></span> Engine Online</span>
         </div>
         <div>
-          <span>Academic Concepts, Math & Engineering Defense Hub Active</span>
+          <span>XGBoost and Survival CLV Demo</span>
         </div>
       </div>
     </footer>
@@ -1419,30 +1056,20 @@
     function switchView(viewName) {
       const dashView = document.getElementById('view-dashboard');
       const vizView = document.getElementById('view-visualizer');
-      const conceptsView = document.getElementById('view-concepts');
 
       const btnDash = document.getElementById('tabBtn-dashboard');
       const btnViz = document.getElementById('tabBtn-visualizer');
-      const btnConcepts = document.getElementById('tabBtn-concepts');
 
       dashView.classList.add('hidden');
       vizView.classList.add('hidden');
-      conceptsView.classList.add('hidden');
 
       btnDash.className = 'app-tab';
       btnViz.className = 'app-tab';
-      btnConcepts.className = 'app-tab';
 
       if (viewName === 'visualizer') {
         vizView.classList.remove('hidden');
         btnViz.className = 'app-tab is-active';
         updateVisualizerCharts();
-      } else if (viewName === 'concepts') {
-        conceptsView.classList.remove('hidden');
-        btnConcepts.className = 'app-tab is-active';
-        if (window.renderMathInElement) {
-          renderMathInElement(conceptsView);
-        }
       } else {
         dashView.classList.remove('hidden');
         btnDash.className = 'app-tab is-active';

@@ -77,7 +77,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 /* ---- Print: the audit dossier on white paper ---- */
 @media print {
   html, body { background: var(--color-cotton) !important; color: var(--color-print) !important; margin: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  header, aside, .stat-row, .fixed.inset-0, #simForm, #view-visualizer, #view-concepts, #view-dashboard, #toastNotification, button, .no-print, .close-modal-btn, .modal-actions { display: none !important; }
+  header, aside, .stat-row, .fixed.inset-0, #simForm, #view-visualizer, #view-dashboard, #toastNotification, button, .no-print, .close-modal-btn, .modal-actions { display: none !important; }
   @page { size: A4 portrait; margin: 12mm 14mm; }
   #auditReportModal { position: static !important; display: block !important; opacity: 1 !important; pointer-events: auto !important; background: transparent !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; break-inside: avoid; }
   #auditReportModal > div { max-width: 100% !important; width: 100% !important; background: var(--color-cotton) !important; border: 1.5px solid var(--color-print) !important; padding: 1.25rem !important; max-height: none !important; overflow: visible !important; break-inside: avoid; }
